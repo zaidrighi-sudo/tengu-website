@@ -73,7 +73,7 @@ export default function Cart() {
                         </p>
                         <p className="cart-page-unit">
                           {formatPrice(product.price)}
-                          {product.compareAt && (
+                          {product.compareAt && product.compareAt > product.price && (
                             <s>{formatPrice(product.compareAt)}</s>
                           )}
                         </p>

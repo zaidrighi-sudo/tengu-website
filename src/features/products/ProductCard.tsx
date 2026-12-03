@@ -47,8 +47,10 @@ export function ProductCard({
   // Real route for this piece — internal link for SEO; no hash routing.
   const href = product.slug ? `/product/${encodeURIComponent(product.slug)}` : null
 
-  const discount = product.compareAt
-    ? Math.round((1 - product.price / product.compareAt) * 100)
+  const compareAt =
+    product.compareAt && product.compareAt > product.price ? product.compareAt : undefined
+  const discount = compareAt
+    ? Math.round((1 - product.price / compareAt) * 100)
     : 0
 
   // A color picked elsewhere (for example in the size panel) should stick.
@@ -184,10 +186,10 @@ export function ProductCard({
             <span className={cn(product.status === "sale" && "is-sale")}>
               {formatPrice(product.price)}
             </span>
-            {product.compareAt && (
+            {compareAt && (
               <s>
                 <span className="sr-only">{t("Was")} </span>
-                {formatPrice(product.compareAt)}
+                {formatPrice(compareAt)}
               </s>
             )}
           </p>

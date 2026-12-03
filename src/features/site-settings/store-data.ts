@@ -110,7 +110,10 @@ async function loadStoreData(): Promise<StoreData> {
         sizes: (doc.sizes ?? []) as Size[],
         fit: (doc.fit ?? undefined) as Fit | undefined,
         price: doc.price,
-        compareAt: doc.compareAt ?? undefined,
+        compareAt:
+          doc.compareAt && Number(doc.compareAt) > Number(doc.price)
+            ? doc.compareAt
+            : undefined,
         status: (doc.status ?? undefined) as ProductStatus | undefined,
         image: mainImage?.url ?? image,
         hoverImage: mediaUrl(doc.hoverImage) ?? gallery[1]?.url ?? mainImage?.url ?? image,

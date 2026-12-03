@@ -73,10 +73,11 @@ function Detail({ product }: { product: Product }) {
   const colorSoldOut = sizeStock.length > 0 && sizeStock.every((entry) => !entry.available)
   const soldOut = lineSoldOut || colorSoldOut
 
-  const discount =
-    product.compareAt && product.compareAt > 0
-      ? Math.max(1, Math.round((1 - product.price / product.compareAt) * 100))
-      : 0
+  const compareAt =
+    product.compareAt && product.compareAt > product.price ? product.compareAt : undefined
+  const discount = compareAt
+    ? Math.max(1, Math.round((1 - product.price / compareAt) * 100))
+    : 0
 
   const chooseColor = (name: string) => {
     setColor(name)
@@ -146,10 +147,10 @@ function Detail({ product }: { product: Product }) {
           <span className={cn("pdp-price-value", product.status === "sale" && "is-sale")}>
             {formatPrice(product.price)}
           </span>
-          {product.compareAt ? (
+          {compareAt ? (
             <s className="pdp-compare">
               <span className="sr-only">{t("Was")} </span>
-              {formatPrice(product.compareAt)}
+              {formatPrice(compareAt)}
             </s>
           ) : null}
         </p>

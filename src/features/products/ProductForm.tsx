@@ -106,8 +106,10 @@ export function ProductForm({
     if (!formData.name.trim()) next.name = "Name is required."
     if (!formData.category) next.category = "Category is required."
     if (!formData.price || formData.price <= 0) next.price = "Price must be greater than 0."
-    if (formData.compareAt && formData.compareAt <= formData.price) {
-      next.compareAt = "Compare at price must be higher than the price."
+    // An empty compare-at price means "no sale". The same value as the price is
+    // also allowed: it simply means the piece has never been discounted.
+    if (formData.compareAt && formData.compareAt < formData.price) {
+      next.compareAt = "Compare at price cannot be lower than the price."
     }
 
     // Images: at least one, every image linked to a color, valid HEX codes.
@@ -182,6 +184,12 @@ export function ProductForm({
         ...formData,
         name: formData.name.trim(),
         slug: formData.slug.trim(),
+        // Only a genuinely higher old price is stored; equal values mean the
+        // product has no sale price and the storefront shows one price only.
+        compareAt:
+          formData.compareAt && formData.compareAt > formData.price
+            ? formData.compareAt
+            : null,
         images,
         inventory,
         colors: colorIds,

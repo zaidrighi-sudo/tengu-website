@@ -84,7 +84,10 @@ export async function createProduct(data: Record<string, unknown>) {
       category: data.category ? toObjectId(data.category as string) : undefined,
       colors: data.colors ? (data.colors as string[]).map(id => toObjectId(id)) : [],
       price: Number(data.price),
-      compareAt: data.compareAt ? Number(data.compareAt) : undefined,
+      compareAt:
+        data.compareAt && Number(data.compareAt) > Number(data.price)
+          ? Number(data.compareAt)
+          : undefined,
       active: Boolean(data.active),
       sortOrder: Number(data.sortOrder) || 0,
       // Empty strings are not valid enum values: omit the field instead.
@@ -138,7 +141,12 @@ export async function updateProduct(id: string, data: Record<string, unknown>) {
     category: data.category ? toObjectId(data.category as string) : undefined,
     colors: data.colors ? (data.colors as string[]).map(id => toObjectId(id)) : undefined,
     price: data.price !== undefined ? Number(data.price) : undefined,
-    compareAt: data.compareAt !== undefined ? (data.compareAt ? Number(data.compareAt) : null) : undefined,
+    compareAt:
+      data.compareAt !== undefined
+        ? data.compareAt && Number(data.compareAt) > Number(data.price)
+          ? Number(data.compareAt)
+          : null
+        : undefined,
     active: data.active !== undefined ? Boolean(data.active) : undefined,
     sortOrder: data.sortOrder !== undefined ? Number(data.sortOrder) : undefined,
     // Clearing the select means "no fit"/"no badge", not the empty string.
