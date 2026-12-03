@@ -203,6 +203,11 @@ async function loadStoreData(): Promise<StoreData> {
 
 /**
  * Cached storefront data. Admin edits expire the `store-data` tag from the
- * collection and global hooks, so the next visitor gets fresh data.
+ * collection and global hooks, so the next visitor gets fresh data. The TTL is
+ * a safety net for writes that bypass those hooks (import scripts, migrations):
+ * without it a cached empty catalogue can stick around until the next deploy.
  */
-export const getStoreData = unstable_cache(loadStoreData, ['store-data'], { tags: [STORE_TAG] })
+export const getStoreData = unstable_cache(loadStoreData, ['store-data'], {
+  tags: [STORE_TAG],
+  revalidate: 300,
+})
