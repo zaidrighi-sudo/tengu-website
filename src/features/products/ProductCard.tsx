@@ -39,7 +39,11 @@ export function ProductCard({
     [product, selectedColor],
   )
   const mainImage = gallery[0]?.url || product.image
-  const hoverImage = gallery[1]?.url || product.hoverImage || mainImage
+  // Only crossfade to a second photo of the SAME colorway. The product-level
+  // `hoverImage` often belongs to a different color, so using it here made the
+  // card snap back to that color on hover after a swatch was clicked.
+  const hoverImage = gallery[1]?.url || mainImage
+  const hasHoverImage = hoverImage !== mainImage
 
   const soldOut = product.status === "soldout" || !hasStock(product)
   const colorOut = !sizesForColor(product, selectedColor).some((size) => size.available)
@@ -93,7 +97,9 @@ export function ProductCard({
               alt={`${product.name} in ${selectedColor.toLowerCase()}`}
             />
             {/* Second photo of the colorway crossfades in on hover or focus. */}
-            <StoreImage className="photo product-img product-img-alt" src={hoverImage} alt="" />
+            {hasHoverImage && (
+              <StoreImage className="photo product-img product-img-alt" src={hoverImage} alt="" />
+            )}
           </a>
         ) : (
           <>
@@ -102,7 +108,9 @@ export function ProductCard({
               src={mainImage}
               alt={`${product.name} in ${selectedColor.toLowerCase()}`}
             />
-            <StoreImage className="photo product-img product-img-alt" src={hoverImage} alt="" />
+            {hasHoverImage && (
+              <StoreImage className="photo product-img product-img-alt" src={hoverImage} alt="" />
+            )}
           </>
         )}
 
