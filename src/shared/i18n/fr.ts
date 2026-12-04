@@ -645,6 +645,7 @@ export const fr: Record<string, string> = {
   "Price: high to low": "Prix : décroissant",
   "Name: A to Z": "Nom : A à Z",
   "Category": "Catégorie",
+  "Brand": "Marque",
   "Color": "Couleur",
   "Price": "Prix",
   "We called to confirm and your order is locked in.": "Nous avons appelé pour confirmer et votre commande est validée.",

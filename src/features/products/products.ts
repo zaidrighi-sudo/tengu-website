@@ -34,6 +34,11 @@ export type Product = {
   slug?: string
   name: string
   category: string
+  /** Brand name, e.g. "adidas". Optional for legacy rows without a brand. */
+  brand?: string
+  brandSlug?: string
+  /** Brand logo URL, shown on cards and the product page. */
+  brandLogo?: string
   /** Primary colorway, shown in the bag. */
   color: ColorName
   colors: ColorName[]
@@ -98,6 +103,12 @@ export const sizeOptions: Size[] = [
 export const fitOptions: Fit[] = ["Oversized", "Relaxed", "Regular", "Slim"]
 /** Category names, in shop order. Filled from the CMS by `hydrateStore`. */
 export const shopCategories: string[] = []
+
+/** Brand names, in display order. Filled from the CMS by `hydrateStore`. */
+export const brandOptions: string[] = []
+
+/** Brand logo URLs, keyed by brand name. Filled from the CMS by `hydrateStore`. */
+export const brandLogos: Record<string, string> = {}
 
 /** Update color swatches and options from CMS colors. */
 export function updateColorsFromCMS() {

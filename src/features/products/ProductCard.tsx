@@ -180,6 +180,20 @@ export function ProductCard({
       </div>
 
       <div className="product-info">
+        {(product.brand || product.brandLogo) && (
+          <div className="product-brand">
+            {product.brandLogo && (
+              <span className="product-brand-logo">
+                <img
+                  src={product.brandLogo}
+                  alt={product.brand ? `${product.brand} logo` : ""}
+                  loading="lazy"
+                />
+              </span>
+            )}
+            {product.brand && <span className="product-brand-name">{product.brand}</span>}
+          </div>
+        )}
         <div className="product-row">
           <h3>
             {href ? (

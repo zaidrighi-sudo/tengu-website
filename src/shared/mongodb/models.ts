@@ -3,6 +3,7 @@ export { connectDB } from "@/shared/mongodb/connection"
 export { Admin, type IAdmin } from '@/features/auth/admin-model'
 export { User, type IUser, type IAddress } from '@/features/customers/model'
 export { Product, type IProduct } from '@/features/products/model'
+export { Brand, type IBrand } from '@/features/brands/model'
 export { Category, type ICategory } from '@/features/categories/model'
 export { Color, type IColor } from '@/features/colors/model'
 export { Order, type IOrder, type IOrderLine, type ICustomer, type IAddress as IOrderAddress } from '@/features/orders/model'

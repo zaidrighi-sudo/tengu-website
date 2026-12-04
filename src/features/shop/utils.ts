@@ -4,16 +4,18 @@ import {
   products,
   sizeOptions,
   shopCategories,
+  brandOptions,
   colorOptions,
   fitOptions,
 } from "@/features/products/products"
 import { t } from "@/shared/i18n"
 import { formatPrice } from "@/shared/utils/format"
 
-export type Facet = "category" | "size" | "color" | "price" | "fit"
+export type Facet = "category" | "brand" | "size" | "color" | "price" | "fit"
 
 export type Filters = {
   category: string[]
+  brand: string[]
   size: string[]
   color: string[]
   fit: string[]
@@ -58,6 +60,7 @@ export const SORTS: SortOption[] = [
 
 export const EMPTY_FILTERS: Filters = {
   category: [],
+  brand: [],
   size: [],
   color: [],
   fit: [],
@@ -69,16 +72,23 @@ export const EMPTY_FILTERS: Filters = {
 
 export const FACET_LABELS: Record<Facet, string> = {
   category: "Category",
+  brand: "Brand",
   size: "Size",
   color: "Color",
   price: "Price",
   fit: "Fit",
 }
 
-export const FACETS: Facet[] = ["category", "size", "color", "price", "fit"]
+export const FACETS: Facet[] = ["category", "brand", "size", "color", "price", "fit"]
 
-const ALLOWED: Record<"category" | "size" | "color" | "fit", string[]> = {
+/** Facets that currently have options; brand stays hidden until a brand exists. */
+export function visibleFacets(): Facet[] {
+  return FACETS.filter((facet) => facet !== "brand" || brandOptions.length > 0)
+}
+
+const ALLOWED: Record<"category" | "brand" | "size" | "color" | "fit", string[]> = {
   category: shopCategories,
+  brand: brandOptions,
   size: sizeOptions,
   color: colorOptions,
   fit: fitOptions,
@@ -102,6 +112,7 @@ export function parseHash(hash: string): ShopQuery {
   return {
     filters: {
       category: list("category"),
+      brand: list("brand"),
       size: list("size"),
       color: list("color"),
       fit: list("fit"),
@@ -118,7 +129,7 @@ export function parseHash(hash: string): ShopQuery {
 
 export function toHash(filters: Filters, sort: SortKey) {
   const query = new URLSearchParams()
-  for (const key of ["category", "size", "color", "fit"] as const) {
+  for (const key of ["category", "brand", "size", "color", "fit"] as const) {
     if (filters[key].length) query.set(key, filters[key].join(","))
   }
   if (filters.priceMax !== null) query.set("maxPrice", String(filters.priceMax))
@@ -137,6 +148,7 @@ export function matches(product: Product, filters: Filters) {
     const haystack = [
       product.name,
       product.category,
+      product.brand ?? "",
       product.color,
       ...(product.colors ?? []),
       product.fit ?? "",
@@ -150,6 +162,8 @@ export function matches(product: Product, filters: Filters) {
   if (filters.newOnly && !isNewIn(product)) return false
   if (filters.saleOnly && product.status !== "sale") return false
   if (filters.category.length && !filters.category.includes(product.category))
+    return false
+  if (filters.brand.length && !(product.brand && filters.brand.includes(product.brand)))
     return false
   if (
     filters.size.length &&
@@ -211,7 +225,7 @@ export function activeChips(filters: Filters): Chip[] {
     chips.push({ facet: "new", value: "1", label: "New drop" })
   if (filters.saleOnly)
     chips.push({ facet: "sale", value: "1", label: "Sale" })
-  for (const facet of ["category", "size", "color", "fit"] as const) {
+  for (const facet of ["category", "brand", "size", "color", "fit"] as const) {
     for (const value of filters[facet])
       chips.push({ facet, value, label: value })
   }
@@ -238,7 +252,7 @@ export function removeChip(filters: Filters, chip: Chip): Filters {
 
 export function toggleValue(
   filters: Filters,
-  facet: "category" | "size" | "color" | "fit",
+  facet: "category" | "brand" | "size" | "color" | "fit",
   value: string,
 ): Filters {
   const current = filters[facet]

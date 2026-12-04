@@ -8,7 +8,6 @@ import {
 import { Icon } from "@/shared/components/Icon"
 import { cn } from "@/shared/utils/cn"
 import {
-  FACETS,
   FACET_LABELS,
   type Chip,
   type Facet,
@@ -18,6 +17,7 @@ import {
   activeChips,
   facetSelectedCount,
   removeChip,
+  visibleFacets,
 } from "@/features/shop/utils"
 import { FacetFields } from "@/features/shop/FilterFields"
 import { t, tr } from "@/shared/i18n"
@@ -94,7 +94,7 @@ export function FilterBar({
 
         {/* Desktop: inline facet menus. */}
         <div className="bar-facets" role="group" aria-label={t("Filter products")}>
-          {FACETS.map((facet) => {
+          {visibleFacets().map((facet) => {
             const selected = facetSelectedCount(filters, facet)
             const isOpen = open === facet
             return (

@@ -26,6 +26,8 @@ export interface IProduct extends Document {
   name: string
   slug: string
   category: mongoose.Types.ObjectId
+  /** Brand this piece belongs to. Optional for legacy rows. */
+  brand?: mongoose.Types.ObjectId
   price: number
   compareAt?: number
   sizes: string[]
@@ -63,6 +65,7 @@ const ProductSchema = new Schema<IProduct>({
   name: { type: String, required: true },
   slug: { type: String, required: true, unique: true, index: true },
   category: { type: Schema.Types.ObjectId, ref: 'Category', required: true, index: true },
+  brand: { type: Schema.Types.ObjectId, ref: 'Brand', index: true },
   price: { type: Number, required: true, min: 0 },
   compareAt: { type: Number, min: 0 },
   sizes: { type: [String], required: true, default: ['S', 'M', 'L', 'XL', 'XXL', 'XXXL'] },

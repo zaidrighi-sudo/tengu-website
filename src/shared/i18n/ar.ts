@@ -647,6 +647,7 @@ export const ar: Record<string, string> = {
   "Price: high to low": "السعر: من الأعلى إلى الأقل",
   "Name: A to Z": "الاسم: من أ إلى ي",
   "Category": "الفئة",
+  "Brand": "العلامة التجارية",
   "Color": "اللون",
   "Price": "السعر",
   "We called to confirm and your order is locked in.": "اتصلنا للتأكيد وطلبك مثبّت.",

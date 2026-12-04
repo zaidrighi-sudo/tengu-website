@@ -2,7 +2,7 @@ import { unstable_cache } from 'next/cache'
 
 import type { StoreData } from '@/features/site-settings/data'
 import type { ColorName, Fit, Product as ProductType, ProductStatus, Size } from '@/features/products/products'
-import { connectDB, Product, Category, Color, SiteSettings, DeliverySettings, Media, type IMedia } from '@/shared/mongodb/models'
+import { connectDB, Product, Category, Color, SiteSettings, DeliverySettings, Media, Brand, type IMedia } from '@/shared/mongodb/models'
 import type { LeanSiteSettings, LeanDeliverySettings } from '@/features/admin/actions-shared'
 import { resolveCommuneFees } from '@/features/delivery/delivery'
 
@@ -20,8 +20,8 @@ async function loadStoreData(): Promise<StoreData> {
   await connectDB()
 
   // Public reads
-  const [productResult, categoryResult, deliveryRaw, siteRaw, colorsResult] = await Promise.all([
-    Product.find().sort({ sortOrder: 1 }).limit(500).populate('category').populate('colors').populate('image').populate('hoverImage').populate('images.image').lean(),
+  const [productResult, categoryResult, deliveryRaw, siteRaw, colorsResult, brandResult] = await Promise.all([
+    Product.find().sort({ sortOrder: 1 }).limit(500).populate('category').populate({ path: 'brand', populate: { path: 'logo' } }).populate('colors').populate('image').populate('hoverImage').populate('images.image').lean(),
     Category.find().sort({ sortOrder: 1 }).limit(100).populate('tileImage').populate('tileHoverImage').lean(),
     DeliverySettings.findOne().lean(),
     SiteSettings.findOne()
@@ -32,6 +32,7 @@ async function loadStoreData(): Promise<StoreData> {
       .populate('featuredCategories', 'name slug')
       .lean(),
     Color.find().sort({ sortOrder: 1 }).limit(100).lean(),
+    Brand.find({ isActive: { $ne: false } }).sort({ sortOrder: 1 }).limit(100).populate('logo').lean(),
   ])
 
   const delivery = deliveryRaw as unknown as LeanDeliverySettings
@@ -40,6 +41,8 @@ async function loadStoreData(): Promise<StoreData> {
   const products: ProductType[] = productResult.flatMap((doc: any) => {
     const image = mediaUrl(doc.image)
     const category = typeof doc.category === 'object' && doc.category ? doc.category.name : undefined
+    const brand = typeof doc.brand === 'object' && doc.brand ? doc.brand : undefined
+    const brandLogo = brand ? mediaUrl(brand.logo) : undefined
 
     // Extract color names from relationship
     let colors: ColorName[] = []
@@ -105,6 +108,9 @@ async function loadStoreData(): Promise<StoreData> {
         slug: typeof doc.slug === 'string' && doc.slug ? doc.slug : undefined,
         name: doc.name,
         category,
+        brand: brand?.name ?? undefined,
+        brandSlug: brand?.slug ?? undefined,
+        brandLogo,
         color: mainImage?.color || colors[0] || '',
         colors,
         sizes: (doc.sizes ?? []) as Size[],
@@ -140,6 +146,14 @@ async function loadStoreData(): Promise<StoreData> {
       tileImage: mediaUrl(doc.tileImage),
       tileHoverImage: mediaUrl(doc.tileHoverImage),
       tileAlt: doc.tileAlt ?? undefined,
+    })),
+    brands: (brandResult ?? []).map((doc: any) => ({
+      id: String(doc._id),
+      name: doc.name,
+      slug: doc.slug,
+      logo: mediaUrl(doc.logo),
+      description: doc.description ?? undefined,
+      sortOrder: Number(doc.sortOrder) || 0,
     })),
     zones: (delivery?.zones ?? []).map((zone: any) => ({
       id: Math.min(5, Math.max(1, zone.zone)) as 1 | 2 | 3 | 4 | 5,

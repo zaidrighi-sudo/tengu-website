@@ -141,6 +141,19 @@ function Detail({ product }: { product: Product }) {
 
       <div className="pdp-info">
         <p className="pdp-eyebrow">{tr(product.category)}</p>
+        {(product.brand || product.brandLogo) && (
+          <div className="pdp-brand">
+            {product.brandLogo && (
+              <span className="pdp-brand-logo">
+                <img
+                  src={product.brandLogo}
+                  alt={product.brand ? `${product.brand} logo` : ""}
+                />
+              </span>
+            )}
+            {product.brand && <span className="pdp-brand-name">{product.brand}</span>}
+          </div>
+        )}
         <h1 className="pdp-title">{tr(product.name)}</h1>
 
         <p className="pdp-price">

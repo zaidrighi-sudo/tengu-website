@@ -1,5 +1,7 @@
 import { type CSSProperties, type FormEvent, useEffect, useState } from "react"
 import {
+  brandLogos,
+  brandOptions,
   colorOptions,
   colorSwatches,
   fitOptions,
@@ -24,8 +26,9 @@ type OptionProps = {
   label: string
   checked: boolean
   count?: number
-  variant: "row" | "size" | "color"
+  variant: "row" | "size" | "color" | "brand"
   swatch?: string
+  logo?: string
   onChange: () => void
 }
 
@@ -38,6 +41,7 @@ function Option({
   count,
   variant,
   swatch,
+  logo,
   onChange,
 }: OptionProps) {
   const empty = count === 0 && !checked
@@ -58,6 +62,11 @@ function Option({
           style={{ "--swatch": swatch } as CSSProperties}
           aria-hidden="true"
         />
+      )}
+      {variant === "brand" && logo && (
+        <span className="opt-brand-logo" aria-hidden="true">
+          <img src={logo} alt="" loading="lazy" />
+        </span>
       )}
       <span className="opt-label">{tr(label)}</span>
       {count !== undefined && variant !== "size" && (
@@ -185,24 +194,29 @@ export function FacetFields({
   const items: string[] =
     facet === "category"
       ? shopCategories
-      : facet === "color"
-        ? colorOptions
-        : fitOptions
+      : facet === "brand"
+        ? brandOptions
+        : facet === "color"
+          ? colorOptions
+          : fitOptions
 
   return (
-    <div className="opt-list">
+    <div className={cn("opt-list", facet === "brand" && "opt-list-brand")}>
       {items.map((item) => (
         <Option
           key={item}
           type="checkbox"
           name={`${scope}-${facet}`}
           label={tr(item)}
-          variant={facet === "color" ? "color" : "row"}
+          variant={
+            facet === "color" ? "color" : facet === "brand" ? "brand" : "row"
+          }
           swatch={
             facet === "color"
               ? colorSwatches[(item as keyof typeof colorSwatches)]
               : undefined
           }
+          logo={facet === "brand" ? brandLogos[item] : undefined}
           checked={filters[facet].includes(item)}
           count={optionCount(facet, item, filters)}
           onChange={() => onChange(toggleValue(filters, facet, item))}

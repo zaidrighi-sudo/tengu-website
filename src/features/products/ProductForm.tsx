@@ -4,6 +4,7 @@ import { useMemo, useState } from "react"
 import { useRouter } from "next/navigation"
 import { cn } from "@/shared/utils/cn"
 import { FIT_OPTIONS } from "@/features/products/product-constants"
+import { tr } from "@/shared/i18n"
 import { ProductImagesManager, type AdminProductImage } from "@/features/products/ProductImagesManager"
 import { ProductInventoryManager, type AdminInventoryItem } from "@/features/products/ProductInventoryManager"
 
@@ -11,6 +12,7 @@ export type ProductFormData = {
   name: string
   slug: string
   category: string
+  brand: string
   price: number
   compareAt: number | null
   /** Legacy CMS color relationships, derived from the gallery colors on save. */
@@ -29,6 +31,7 @@ const initialData: ProductFormData = {
   name: "",
   slug: "",
   category: "",
+  brand: "",
   price: 0,
   compareAt: null,
   colors: [],
@@ -45,6 +48,7 @@ type FormErrors = Partial<Record<"name" | "category" | "price" | "compareAt" | "
 interface ProductFormProps {
   initialData?: Partial<ProductFormData>
   categories: Array<{ id: string; name: string }>
+  brands?: Array<{ id: string; name: string }>
   colors: Array<{ id: string; name: string; hex: string }>
   onSubmit: (data: ProductFormData) => Promise<void>
   isLoading?: boolean
@@ -54,6 +58,7 @@ interface ProductFormProps {
 export function ProductForm({
   initialData: initialDataProp,
   categories,
+  brands,
   colors,
   onSubmit,
   isLoading = false,
@@ -190,6 +195,7 @@ export function ProductForm({
           formData.compareAt && formData.compareAt > formData.price
             ? formData.compareAt
             : null,
+        brand: formData.brand.trim(),
         images,
         inventory,
         colors: colorIds,
@@ -273,6 +279,29 @@ export function ProductForm({
             ))}
           </select>
           {errors.category && <span className="admin-field-error">{errors.category}</span>}
+        </div>
+
+        <div className="admin-field">
+          <label htmlFor="brand" className="admin-field-label">Brand</label>
+          <select
+            id="brand"
+            value={formData.brand}
+            onChange={(e) => handleChange("brand", e.target.value)}
+            className="admin-field-select"
+            disabled={busy}
+          >
+            <option value="">No brand</option>
+            {brands?.map((b) => (
+              <option key={b.id} value={b.id}>
+                {tr(b.name)}
+              </option>
+            ))}
+          </select>
+          {brands && brands.length === 0 && (
+            <p style={{ fontSize: "var(--text-xs)", color: "var(--color-muted)" }}>
+              No brands yet. Add one under Admin → Brands.
+            </p>
+          )}
         </div>
 
         <div className="admin-field-row">

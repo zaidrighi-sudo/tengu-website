@@ -16,6 +16,7 @@ const ADMIN_NAV = [
   { href: "/manage/dashboard", label: "Dashboard", icon: "grid" },
   { href: "/manage/products", label: "Products", icon: "box" },
   { href: "/manage/categories", label: "Categories", icon: "grid" },
+  { href: "/manage/brands", label: "Brands", icon: "tag" },
   { href: "/manage/orders", label: "Orders", icon: "mail" },
   { href: "/manage/customers", label: "Customers", icon: "user" },
   { href: "/manage/colors", label: "Colors", icon: "heart" },

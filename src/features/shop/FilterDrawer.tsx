@@ -2,7 +2,7 @@ import { type RefObject, useRef } from "react"
 import { Icon } from "@/shared/components/Icon"
 import { cn } from "@/shared/utils/cn"
 import { useDialog } from "@/shared/utils/useDialog"
-import { FACETS, FACET_LABELS, type Filters, activeChips } from "@/features/shop/utils"
+import { FACET_LABELS, type Filters, activeChips, visibleFacets } from "@/features/shop/utils"
 import { FacetFields } from "@/features/shop/FilterFields"
 import { t, tr } from "@/shared/i18n"
 
@@ -74,7 +74,7 @@ export function FilterDrawer({
             <span className="opt-label">{t("New drop only")}</span>
           </label>
 
-          {FACETS.map((facet) => (
+          {visibleFacets().map((facet) => (
             <fieldset className="filter-group" key={facet}>
               <legend>{FACET_LABELS[facet]}</legend>
               <FacetFields

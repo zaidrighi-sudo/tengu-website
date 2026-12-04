@@ -30,6 +30,7 @@ export async function getProducts(page = 1, limit = 20, search = "", category = 
       .populate("category", "name slug")
       .populate("colors", "name hex")
       .populate("image", "url filename")
+      .populate({ path: "brand", select: "name slug", populate: { path: "logo", select: "url" } })
       .lean(),
     Product.countDocuments(query),
   ])
@@ -50,6 +51,7 @@ export async function getProduct(id: string): Promise<LeanProduct | null> {
     .populate("image", "url filename")
     .populate("hoverImage", "url filename")
     .populate("images.image", "url filename")
+    .populate({ path: "brand", select: "name slug", populate: { path: "logo", select: "url" } })
     .lean() as unknown as LeanProduct | null
 }
 
@@ -82,6 +84,7 @@ export async function createProduct(data: Record<string, unknown>) {
       ...variantFields,
       slug,
       category: data.category ? toObjectId(data.category as string) : undefined,
+      brand: data.brand ? toObjectId(String(data.brand)) : undefined,
       colors: data.colors ? (data.colors as string[]).map(id => toObjectId(id)) : [],
       price: Number(data.price),
       compareAt:
@@ -139,6 +142,7 @@ export async function updateProduct(id: string, data: Record<string, unknown>) {
     ...rest,
     ...variantFields,
     category: data.category ? toObjectId(data.category as string) : undefined,
+    brand: data.brand !== undefined ? (data.brand ? toObjectId(String(data.brand)) : null) : undefined,
     colors: data.colors ? (data.colors as string[]).map(id => toObjectId(id)) : undefined,
     price: data.price !== undefined ? Number(data.price) : undefined,
     compareAt:

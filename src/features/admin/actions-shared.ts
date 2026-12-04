@@ -4,7 +4,8 @@ import mongoose from 'mongoose'
 import { connectDB } from "@/shared/mongodb/models"
 import {
   type IProduct, type ICategory, type IOrder, type IUser, type IColor,
-  type IMessage, type ISubscriber, type ISiteSettings, type IDeliverySettings
+  type IMessage, type ISubscriber, type ISiteSettings, type IDeliverySettings,
+  type IBrand
 } from "@/shared/mongodb/models"
 import { revalidateTag } from "next/cache"
 
@@ -15,9 +16,10 @@ export function refreshStorefront() {
   revalidateTag(STORE_TAG, "max")
 }
 
-export type LeanProduct = Omit<IProduct, 'category' | 'colors' | 'image' | 'hoverImage' | 'images' | 'inventory'> & {
+export type LeanProduct = Omit<IProduct, 'category' | 'brand' | 'colors' | 'image' | 'hoverImage' | 'images' | 'inventory'> & {
   _id: string
   category?: { _id: string; name: string; slug: string }
+  brand?: { _id: string; name: string; slug: string; logo?: { _id: string; url: string } | null } | null
   colors?: Array<{ _id: string; name: string; hex: string }>
   image?: { _id: string; url: string; filename: string }
   hoverImage?: { _id: string; url: string; filename: string }
@@ -145,6 +147,11 @@ export type LeanOrder = Omit<IOrder, 'user' | 'lines'> & {
 export type LeanUser = Omit<IUser, never> & { _id: string }
 
 export type LeanColor = Omit<IColor, never> & { _id: string }
+
+export type LeanBrand = Omit<IBrand, 'logo'> & {
+  _id: string
+  logo?: { _id: string; url: string } | null
+}
 
 export type LeanMessage = Omit<IMessage, never> & { _id: string }
 

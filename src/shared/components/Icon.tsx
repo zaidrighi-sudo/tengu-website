@@ -19,6 +19,7 @@ export type IconName =
   | "chevron"
   | "mail"
   | "box"
+  | "tag"
   | "plus"
   | "heart"
   | "eye"
@@ -147,6 +148,12 @@ const paths: Record<IconName, ReactNode> = {
     <>
       <path d="M12 5v14" />
       <path d="M5 12h14" />
+    </>
+  ),
+  tag: (
+    <>
+      <path d="M20.6 13.4 12 22l-9-9V4h9l8.6 8.6a1.4 1.4 0 0 1 0 2Z" />
+      <circle cx="7.5" cy="7.5" r="1.2" />
     </>
   ),
   heart: (

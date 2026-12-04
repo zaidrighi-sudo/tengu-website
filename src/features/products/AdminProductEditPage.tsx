@@ -2,6 +2,7 @@ import Link from "next/link"
 import { getProduct, updateProduct } from "@/features/products/backend"
 import { getCategories } from "@/features/categories/backend"
 import { getColors } from "@/features/colors/backend"
+import { getBrands } from "@/features/brands/backend"
 import type { LeanProduct } from "@/features/admin/actions-shared"
 import { ProductForm, type ProductFormData } from "@/features/products/ProductForm"
 import type { AdminProductImage } from "@/features/products/ProductImagesManager"
@@ -16,10 +17,11 @@ interface PageProps {
 
 export default async function AdminEditProductPage({ params }: PageProps) {
   const { id } = await params
-  const [product, categories, colors] = await Promise.all([
+  const [product, categories, colors, brands] = await Promise.all([
     getProduct(id),
     getCategories(),
     getColors(),
+    getBrands(),
   ])
 
   if (!product) notFound()
@@ -52,6 +54,7 @@ export default async function AdminEditProductPage({ params }: PageProps) {
         product={product}
         categories={categories.map((category) => ({ id: String(category._id), name: category.name }))}
         colors={colors.map((color) => ({ id: String(color._id), name: color.name, hex: color.hex }))}
+        brands={brands.map((brand) => ({ id: String(brand._id), name: brand.name }))}
       />
     </div>
   )
@@ -61,10 +64,12 @@ async function EditProductForm({
   product,
   categories,
   colors,
+  brands,
 }: {
   product: LeanProduct
   categories: Array<{ id: string; name: string }>
   colors: Array<{ id: string; name: string; hex: string }>
+  brands: Array<{ id: string; name: string }>
 }) {
   async function handleSubmit(formData: Record<string, unknown>) {
     "use server"
@@ -73,6 +78,7 @@ async function EditProductForm({
       category: formData.category as string,
       price: Number(formData.price),
       compareAt: formData.compareAt ? Number(formData.compareAt) : null,
+      brand: formData.brand as string,
       colors: formData.colors as string[],
       active: Boolean(formData.active),
       sortOrder: Number(formData.sortOrder) || 0,
@@ -141,6 +147,7 @@ async function EditProductForm({
     name: product.name,
     slug: product.slug,
     category: String(product.category?._id || product.category || ""),
+    brand: product.brand?._id ? String(product.brand._id) : "",
     price: product.price,
     compareAt: product.compareAt ?? null,
     colors: (product.colors ?? []).map((c) => c.name),
@@ -156,6 +163,7 @@ async function EditProductForm({
     <ProductForm
       initialData={initialData}
       categories={categories}
+      brands={brands}
       colors={colors}
       onSubmit={handleSubmit}
       isNew={false}

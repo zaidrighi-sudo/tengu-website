@@ -84,7 +84,7 @@ export default async function ProductPage({ params }: PageProps) {
         "@type": "Product",
         name: product.name,
         ...(images.length > 0 ? { image: images } : {}),
-        brand: { "@type": "Brand", name: "TENGU" },
+        brand: { "@type": "Brand", name: product.brand ?? "TENGU" },
         category: product.category,
         sku: product.slug,
         ...(product.fit

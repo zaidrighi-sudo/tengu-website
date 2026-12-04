@@ -4,6 +4,8 @@ import { setFreeShippingThreshold, setLoyaltyFreeDeliveryThreshold, socials, set
 import {
   type Category,
   type Product,
+  brandLogos,
+  brandOptions,
   categoryTiles,
   photos,
   products,
@@ -42,6 +44,14 @@ export type StoreData = {
     tileAlt?: string;
     sizeChart?: CMSSizeRange[]
     showInNav?: boolean;
+  }[]
+  brands: {
+    id?: string;
+    name: string;
+    slug?: string;
+    logo?: string;
+    description?: string;
+    sortOrder?: number;
   }[]
   zones: Zone[]
   /** Sparse per-commune courier fee overrides; win over the zone fees once hydrated. */
@@ -141,6 +151,13 @@ export function hydrateStore(data: StoreData) {
   products.splice(0, products.length, ...data.products)
 
   shopCategories.splice(0, shopCategories.length, ...data.categories.map((category) => category.name))
+
+  // Brand filter options and their logos, in CMS display order.
+  brandOptions.splice(0, brandOptions.length, ...(data.brands ?? []).map((brand) => brand.name))
+  for (const key of Object.keys(brandLogos)) delete brandLogos[key]
+  for (const brand of data.brands ?? []) {
+    if (brand.logo) brandLogos[brand.name] = brand.logo
+  }
 
   const tiles: Category[] = data.categories
     .filter((category) => category.tileImage)
