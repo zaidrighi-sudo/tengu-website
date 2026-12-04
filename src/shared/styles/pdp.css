@@ -145,18 +145,16 @@
 
 .pdp-brand-logo {
   align-items: center;
-  background: var(--color-white);
   display: inline-flex;
-  height: 2.25rem;
+  flex: none;
   justify-content: center;
-  max-width: 8rem;
-  padding: 0.25rem 0.6rem;
 }
 
 .pdp-brand-logo img {
   display: block;
-  max-height: 1.75rem;
-  max-width: 7rem;
+  height: auto;
+  max-height: 2.25rem;
+  max-width: 8rem;
   object-fit: contain;
   width: auto;
 }

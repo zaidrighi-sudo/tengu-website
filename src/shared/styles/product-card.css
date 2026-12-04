@@ -146,19 +146,16 @@
 
 .product-brand-logo {
   align-items: center;
-  background: var(--color-white);
   display: inline-flex;
   flex: none;
-  height: 1.5rem;
   justify-content: center;
-  max-width: 5rem;
-  padding: 0.15rem 0.35rem;
 }
 
 .product-brand-logo img {
   display: block;
-  max-height: 1.1rem;
-  max-width: 4.25rem;
+  height: auto;
+  max-height: 1.5rem;
+  max-width: 5rem;
   object-fit: contain;
   width: auto;
 }
